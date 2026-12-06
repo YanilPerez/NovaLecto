@@ -47,6 +47,7 @@ class ChildProfileRepositoryImpl(
                 avatarId = profile.avatarId,
                 totalXp = profile.totalXp.toLong(),
                 preferredFontSizeSp = profile.preferredFontSizeSp.toLong(),
+                lastOpenedBookId = profile.lastOpenedBookId,
                 isActive = if (profile.isActive) 1L else 0L,
                 createdAt = profile.createdAt,
                 updatedAt = profile.updatedAt,
@@ -80,6 +81,18 @@ class ChildProfileRepositoryImpl(
     ) = withContext(dispatchers.io) {
         queries.updatePreferredFontSize(
             preferredFontSizeSp = fontSizeSp.toLong(),
+            updatedAt = updatedAt,
+            id = profileId,
+        )
+    }
+
+    override suspend fun updateLastOpenedBook(
+        profileId: Long,
+        bookId: Long?,
+        updatedAt: Long,
+    ) = withContext(dispatchers.io) {
+        queries.updateLastOpenedBook(
+            lastOpenedBookId = bookId,
             updatedAt = updatedAt,
             id = profileId,
         )

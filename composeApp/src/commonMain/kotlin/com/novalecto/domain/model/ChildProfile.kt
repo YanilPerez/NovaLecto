@@ -8,6 +8,7 @@ data class ChildProfile(
     val avatarId: Long? = null,
     val totalXp: Int = 0,
     val preferredFontSizeSp: Int = 18,
+    val lastOpenedBookId: Long? = null,
     val isActive: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long,

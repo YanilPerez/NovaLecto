@@ -12,7 +12,10 @@ import com.novalecto.presentation.admin.AdminAuthRoute
 import com.novalecto.presentation.admin.AdminDashboardRoute
 import com.novalecto.presentation.child.ChildHomeRoute
 import com.novalecto.presentation.designsystem.demo.DesignSystemDemoScreen
+import com.novalecto.presentation.library.BookDetailRoute
+import com.novalecto.presentation.library.LibraryRoute
 import com.novalecto.presentation.profiles.ProfileSelectorRoute
+import com.novalecto.presentation.reader.ReaderRoute
 import com.novalecto.presentation.setup.InitialSetupRoute
 import com.novalecto.presentation.startup.StartupRoute
 import com.novalecto.presentation.welcome.WelcomeRoute
@@ -73,6 +76,17 @@ fun NovaLectoNavHost(
             val profileId = backStackEntry.arguments?.getLong(AppDestination.ChildHome.ARG_PROFILE_ID) ?: -1L
             ChildHomeRoute(
                 profileId = profileId,
+                onOpenLibraryClick = {
+                    navController.navigate(AppDestination.Library.createRoute(profileId)) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenBookDetail = { bookId ->
+                    navController.navigate(AppDestination.BookDetail.createRoute(profileId, bookId))
+                },
+                onOpenReader = { bookId ->
+                    navController.navigate(AppDestination.Reader.createRoute(profileId, bookId))
+                },
                 onChangeProfileClick = {
                     navController.navigate(AppDestination.ProfileSelector.route) {
                         popUpTo(AppDestination.ProfileSelector.route) { inclusive = true }
@@ -81,6 +95,70 @@ fun NovaLectoNavHost(
                 onOpenAdminAccess = {
                     navController.navigate(AppDestination.AdminAuth.route)
                 },
+            )
+        }
+
+        composable(
+            route = AppDestination.Library.route,
+            arguments = listOf(
+                navArgument(AppDestination.Library.ARG_PROFILE_ID) { type = NavType.LongType },
+            ),
+        ) { backStackEntry ->
+            val profileId = backStackEntry.arguments?.getLong(AppDestination.Library.ARG_PROFILE_ID) ?: -1L
+            LibraryRoute(
+                profileId = profileId,
+                onNavigateHome = {
+                    navController.popBackStack(
+                        route = AppDestination.ChildHome.createRoute(profileId),
+                        inclusive = false,
+                    )
+                },
+                onOpenBookDetail = { bookId ->
+                    navController.navigate(AppDestination.BookDetail.createRoute(profileId, bookId))
+                },
+                onOpenReader = { bookId ->
+                    navController.navigate(AppDestination.Reader.createRoute(profileId, bookId))
+                },
+                onChangeProfileClick = {
+                    navController.navigate(AppDestination.ProfileSelector.route) {
+                        popUpTo(AppDestination.ProfileSelector.route) { inclusive = true }
+                    }
+                },
+            )
+        }
+
+        composable(
+            route = AppDestination.BookDetail.route,
+            arguments = listOf(
+                navArgument(AppDestination.BookDetail.ARG_PROFILE_ID) { type = NavType.LongType },
+                navArgument(AppDestination.BookDetail.ARG_BOOK_ID) { type = NavType.LongType },
+            ),
+        ) { backStackEntry ->
+            val profileId = backStackEntry.arguments?.getLong(AppDestination.BookDetail.ARG_PROFILE_ID) ?: -1L
+            val bookId = backStackEntry.arguments?.getLong(AppDestination.BookDetail.ARG_BOOK_ID) ?: -1L
+            BookDetailRoute(
+                profileId = profileId,
+                bookId = bookId,
+                onBackClick = { navController.popBackStack() },
+                onOpenReader = {
+                    navController.navigate(AppDestination.Reader.createRoute(profileId, bookId))
+                },
+            )
+        }
+
+        composable(
+            route = AppDestination.Reader.route,
+            arguments = listOf(
+                navArgument(AppDestination.Reader.ARG_PROFILE_ID) { type = NavType.LongType },
+                navArgument(AppDestination.Reader.ARG_BOOK_ID) { type = NavType.LongType },
+            ),
+        ) { backStackEntry ->
+            val profileId = backStackEntry.arguments?.getLong(AppDestination.Reader.ARG_PROFILE_ID) ?: -1L
+            val bookId = backStackEntry.arguments?.getLong(AppDestination.Reader.ARG_BOOK_ID) ?: -1L
+            ReaderRoute(
+                profileId = profileId,
+                bookId = bookId,
+                onBackClick = { navController.popBackStack() },
             )
         }
 

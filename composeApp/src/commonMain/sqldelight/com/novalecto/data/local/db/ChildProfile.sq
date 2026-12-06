@@ -6,6 +6,7 @@ CREATE TABLE ChildProfile (
     avatarId INTEGER REFERENCES Avatar(id) ON DELETE SET NULL,
     totalXp INTEGER NOT NULL DEFAULT 0,
     preferredFontSizeSp INTEGER NOT NULL DEFAULT 18,
+    lastOpenedBookId INTEGER REFERENCES Book(id) ON DELETE SET NULL,
     isActive INTEGER NOT NULL DEFAULT 0,
     createdAt INTEGER NOT NULL,
     updatedAt INTEGER NOT NULL
@@ -15,17 +16,17 @@ CREATE INDEX IF NOT EXISTS idx_child_profile_admin ON ChildProfile(administrator
 CREATE INDEX IF NOT EXISTS idx_child_profile_avatar ON ChildProfile(avatarId);
 
 selectAllProfiles:
-SELECT id, administratorId, nickname, age, avatarId, totalXp, preferredFontSizeSp, isActive, createdAt, updatedAt
+SELECT id, administratorId, nickname, age, avatarId, totalXp, preferredFontSizeSp, lastOpenedBookId, isActive, createdAt, updatedAt
 FROM ChildProfile
 ORDER BY createdAt ASC, id ASC;
 
 selectProfileById:
-SELECT id, administratorId, nickname, age, avatarId, totalXp, preferredFontSizeSp, isActive, createdAt, updatedAt
+SELECT id, administratorId, nickname, age, avatarId, totalXp, preferredFontSizeSp, lastOpenedBookId, isActive, createdAt, updatedAt
 FROM ChildProfile
 WHERE id = :id;
 
 selectActiveProfile:
-SELECT id, administratorId, nickname, age, avatarId, totalXp, preferredFontSizeSp, isActive, createdAt, updatedAt
+SELECT id, administratorId, nickname, age, avatarId, totalXp, preferredFontSizeSp, lastOpenedBookId, isActive, createdAt, updatedAt
 FROM ChildProfile
 WHERE isActive = 1
 LIMIT 1;
@@ -38,6 +39,7 @@ INSERT INTO ChildProfile (
     avatarId,
     totalXp,
     preferredFontSizeSp,
+    lastOpenedBookId,
     isActive,
     createdAt,
     updatedAt
@@ -49,6 +51,7 @@ VALUES (
     :avatarId,
     :totalXp,
     :preferredFontSizeSp,
+    :lastOpenedBookId,
     :isActive,
     :createdAt,
     :updatedAt
@@ -78,6 +81,12 @@ WHERE id = :id;
 updatePreferredFontSize:
 UPDATE ChildProfile
 SET preferredFontSizeSp = :preferredFontSizeSp,
+    updatedAt = :updatedAt
+WHERE id = :id;
+
+updateLastOpenedBook:
+UPDATE ChildProfile
+SET lastOpenedBookId = :lastOpenedBookId,
     updatedAt = :updatedAt
 WHERE id = :id;
 

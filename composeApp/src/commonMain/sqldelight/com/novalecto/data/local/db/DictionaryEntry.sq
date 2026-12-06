@@ -1,0 +1,43 @@
+CREATE TABLE DictionaryEntry (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    word TEXT NOT NULL,
+    normalizedWord TEXT NOT NULL UNIQUE,
+    partOfSpeech TEXT NOT NULL,
+    definition TEXT NOT NULL,
+    exampleSentence TEXT NOT NULL,
+    createdAt INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_dictionary_normalized_word ON DictionaryEntry(normalizedWord);
+
+selectAllEntries:
+SELECT id, word, normalizedWord, partOfSpeech, definition, exampleSentence, createdAt
+FROM DictionaryEntry
+ORDER BY word ASC;
+
+selectByNormalizedWord:
+SELECT id, word, normalizedWord, partOfSpeech, definition, exampleSentence, createdAt
+FROM DictionaryEntry
+WHERE normalizedWord = :normalizedWord
+LIMIT 1;
+
+countEntries:
+SELECT COUNT(*) FROM DictionaryEntry;
+
+insertEntry:
+INSERT OR IGNORE INTO DictionaryEntry (
+    word,
+    normalizedWord,
+    partOfSpeech,
+    definition,
+    exampleSentence,
+    createdAt
+)
+VALUES (
+    :word,
+    :normalizedWord,
+    :partOfSpeech,
+    :definition,
+    :exampleSentence,
+    :createdAt
+);

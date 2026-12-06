@@ -1,0 +1,61 @@
+CREATE TABLE SavedWord (
+    profileId INTEGER NOT NULL REFERENCES ChildProfile(id) ON DELETE CASCADE,
+    normalizedWord TEXT NOT NULL,
+    displayWord TEXT NOT NULL,
+    partOfSpeech TEXT,
+    definition TEXT,
+    exampleSentence TEXT,
+    bookId INTEGER REFERENCES Book(id) ON DELETE SET NULL,
+    savedAt INTEGER NOT NULL,
+    PRIMARY KEY (profileId, normalizedWord)
+);
+
+CREATE INDEX IF NOT EXISTS idx_saved_word_profile ON SavedWord(profileId, savedAt DESC);
+
+selectSavedWordsByProfile:
+SELECT profileId, normalizedWord, displayWord, partOfSpeech, definition, exampleSentence, bookId, savedAt
+FROM SavedWord
+WHERE profileId = :profileId
+ORDER BY savedAt DESC;
+
+isWordSaved:
+SELECT EXISTS(
+    SELECT 1 FROM SavedWord
+    WHERE profileId = :profileId AND normalizedWord = :normalizedWord
+);
+
+upsertSavedWord {
+    UPDATE SavedWord
+    SET displayWord = :displayWord,
+        partOfSpeech = :partOfSpeech,
+        definition = :definition,
+        exampleSentence = :exampleSentence,
+        bookId = :bookId,
+        savedAt = :savedAt
+    WHERE profileId = :profileId AND normalizedWord = :normalizedWord;
+
+    INSERT OR IGNORE INTO SavedWord (
+        profileId,
+        normalizedWord,
+        displayWord,
+        partOfSpeech,
+        definition,
+        exampleSentence,
+        bookId,
+        savedAt
+    )
+    VALUES (
+        :profileId,
+        :normalizedWord,
+        :displayWord,
+        :partOfSpeech,
+        :definition,
+        :exampleSentence,
+        :bookId,
+        :savedAt
+    );
+}
+
+deleteSavedWord:
+DELETE FROM SavedWord
+WHERE profileId = :profileId AND normalizedWord = :normalizedWord;
