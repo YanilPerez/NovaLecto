@@ -1,0 +1,40 @@
+CREATE TABLE Avatar (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,
+    displayName TEXT NOT NULL,
+    assetKey TEXT NOT NULL,
+    sortOrder INTEGER NOT NULL DEFAULT 0
+);
+
+selectAllAvatars:
+SELECT id, code, displayName, assetKey, sortOrder
+FROM Avatar
+ORDER BY sortOrder ASC, id ASC;
+
+selectAvatarById:
+SELECT id, code, displayName, assetKey, sortOrder
+FROM Avatar
+WHERE id = :id;
+
+selectAvatarByCode:
+SELECT id, code, displayName, assetKey, sortOrder
+FROM Avatar
+WHERE code = :code;
+
+insertAvatar:
+INSERT INTO Avatar (code, displayName, assetKey, sortOrder)
+VALUES (:code, :displayName, :assetKey, :sortOrder);
+
+updateAvatar:
+UPDATE Avatar
+SET code = :code,
+    displayName = :displayName,
+    assetKey = :assetKey,
+    sortOrder = :sortOrder
+WHERE id = :id;
+
+deleteAvatarById:
+DELETE FROM Avatar WHERE id = :id;
+
+lastInsertedAvatarId:
+SELECT last_insert_rowid();

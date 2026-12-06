@@ -1,0 +1,36 @@
+CREATE TABLE FavoriteBook (
+    profileId INTEGER NOT NULL REFERENCES ChildProfile(id) ON DELETE CASCADE,
+    bookId INTEGER NOT NULL REFERENCES Book(id) ON DELETE CASCADE,
+    addedAt INTEGER NOT NULL,
+    PRIMARY KEY (profileId, bookId)
+);
+
+CREATE INDEX IF NOT EXISTS idx_favorite_book_book ON FavoriteBook(bookId);
+
+selectFavoriteBooksByProfile:
+SELECT b.id, b.title, b.description, b.author, b.ageGroup, b.genre, b.difficulty, b.lengthCategory, b.coverPath, b.publicationStatus, b.isReviewed, b.createdAt, b.updatedAt
+FROM Book b
+INNER JOIN FavoriteBook f ON f.bookId = b.id
+WHERE f.profileId = :profileId
+  AND b.publicationStatus = 'PUBLISHED'
+  AND b.isReviewed = 1
+ORDER BY f.addedAt DESC;
+
+selectFavoriteRecord:
+SELECT profileId, bookId, addedAt
+FROM FavoriteBook
+WHERE profileId = :profileId AND bookId = :bookId;
+
+isBookFavorite:
+SELECT EXISTS(
+    SELECT 1 FROM FavoriteBook
+    WHERE profileId = :profileId AND bookId = :bookId
+);
+
+insertFavoriteBook:
+INSERT OR IGNORE INTO FavoriteBook (profileId, bookId, addedAt)
+VALUES (:profileId, :bookId, :addedAt);
+
+deleteFavoriteBook:
+DELETE FROM FavoriteBook
+WHERE profileId = :profileId AND bookId = :bookId;

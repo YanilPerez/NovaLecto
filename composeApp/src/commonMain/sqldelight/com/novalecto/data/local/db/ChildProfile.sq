@@ -1,0 +1,88 @@
+CREATE TABLE ChildProfile (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    administratorId INTEGER NOT NULL DEFAULT 1 REFERENCES Administrator(id) ON DELETE CASCADE,
+    nickname TEXT NOT NULL,
+    age INTEGER NOT NULL,
+    avatarId INTEGER REFERENCES Avatar(id) ON DELETE SET NULL,
+    totalXp INTEGER NOT NULL DEFAULT 0,
+    preferredFontSizeSp INTEGER NOT NULL DEFAULT 18,
+    isActive INTEGER NOT NULL DEFAULT 0,
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_child_profile_admin ON ChildProfile(administratorId);
+CREATE INDEX IF NOT EXISTS idx_child_profile_avatar ON ChildProfile(avatarId);
+
+selectAllProfiles:
+SELECT id, administratorId, nickname, age, avatarId, totalXp, preferredFontSizeSp, isActive, createdAt, updatedAt
+FROM ChildProfile
+ORDER BY createdAt ASC, id ASC;
+
+selectProfileById:
+SELECT id, administratorId, nickname, age, avatarId, totalXp, preferredFontSizeSp, isActive, createdAt, updatedAt
+FROM ChildProfile
+WHERE id = :id;
+
+selectActiveProfile:
+SELECT id, administratorId, nickname, age, avatarId, totalXp, preferredFontSizeSp, isActive, createdAt, updatedAt
+FROM ChildProfile
+WHERE isActive = 1
+LIMIT 1;
+
+insertProfile:
+INSERT INTO ChildProfile (
+    administratorId,
+    nickname,
+    age,
+    avatarId,
+    totalXp,
+    preferredFontSizeSp,
+    isActive,
+    createdAt,
+    updatedAt
+)
+VALUES (
+    :administratorId,
+    :nickname,
+    :age,
+    :avatarId,
+    :totalXp,
+    :preferredFontSizeSp,
+    :isActive,
+    :createdAt,
+    :updatedAt
+);
+
+updateProfile:
+UPDATE ChildProfile
+SET nickname = :nickname,
+    age = :age,
+    avatarId = :avatarId,
+    preferredFontSizeSp = :preferredFontSizeSp,
+    updatedAt = :updatedAt
+WHERE id = :id;
+
+clearActiveProfile:
+UPDATE ChildProfile
+SET isActive = 0,
+    updatedAt = :updatedAt
+WHERE isActive = 1;
+
+markProfileActive:
+UPDATE ChildProfile
+SET isActive = 1,
+    updatedAt = :updatedAt
+WHERE id = :id;
+
+updatePreferredFontSize:
+UPDATE ChildProfile
+SET preferredFontSizeSp = :preferredFontSizeSp,
+    updatedAt = :updatedAt
+WHERE id = :id;
+
+deleteProfileById:
+DELETE FROM ChildProfile WHERE id = :id;
+
+lastInsertedProfileId:
+SELECT last_insert_rowid();

@@ -1,0 +1,31 @@
+CREATE TABLE Administrator (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    pinHash TEXT NOT NULL,
+    pinSalt TEXT NOT NULL,
+    hashAlgorithm TEXT NOT NULL DEFAULT 'PBKDF2_SHA256',
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER NOT NULL
+);
+
+selectAdministrator:
+SELECT id, pinHash, pinSalt, hashAlgorithm, createdAt, updatedAt
+FROM Administrator
+WHERE id = 1;
+
+existsAdministrator:
+SELECT EXISTS(SELECT 1 FROM Administrator WHERE id = 1);
+
+insertAdministrator:
+INSERT INTO Administrator (id, pinHash, pinSalt, hashAlgorithm, createdAt, updatedAt)
+VALUES (1, :pinHash, :pinSalt, :hashAlgorithm, :createdAt, :updatedAt);
+
+updateAdministratorPin:
+UPDATE Administrator
+SET pinHash = :pinHash,
+    pinSalt = :pinSalt,
+    hashAlgorithm = :hashAlgorithm,
+    updatedAt = :updatedAt
+WHERE id = 1;
+
+deleteAdministrator:
+DELETE FROM Administrator WHERE id = 1;

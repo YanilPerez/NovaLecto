@@ -1,0 +1,42 @@
+CREATE TABLE ContentBlock (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    chapterId INTEGER NOT NULL REFERENCES BookChapter(id) ON DELETE CASCADE,
+    blockOrder INTEGER NOT NULL,
+    blockType TEXT NOT NULL,
+    textContent TEXT,
+    imagePath TEXT,
+    caption TEXT,
+    UNIQUE(chapterId, blockOrder)
+);
+
+CREATE INDEX IF NOT EXISTS idx_content_block_chapter ON ContentBlock(chapterId);
+
+selectBlocksByChapter:
+SELECT id, chapterId, blockOrder, blockType, textContent, imagePath, caption
+FROM ContentBlock
+WHERE chapterId = :chapterId
+ORDER BY blockOrder ASC;
+
+selectBlockById:
+SELECT id, chapterId, blockOrder, blockType, textContent, imagePath, caption
+FROM ContentBlock
+WHERE id = :id;
+
+insertBlock:
+INSERT INTO ContentBlock (chapterId, blockOrder, blockType, textContent, imagePath, caption)
+VALUES (:chapterId, :blockOrder, :blockType, :textContent, :imagePath, :caption);
+
+updateBlock:
+UPDATE ContentBlock
+SET blockOrder = :blockOrder,
+    blockType = :blockType,
+    textContent = :textContent,
+    imagePath = :imagePath,
+    caption = :caption
+WHERE id = :id;
+
+deleteBlockById:
+DELETE FROM ContentBlock WHERE id = :id;
+
+lastInsertedBlockId:
+SELECT last_insert_rowid();

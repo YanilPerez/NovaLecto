@@ -1,0 +1,36 @@
+CREATE TABLE BookChapter (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    bookId INTEGER NOT NULL REFERENCES Book(id) ON DELETE CASCADE,
+    chapterNumber INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    UNIQUE(bookId, chapterNumber)
+);
+
+CREATE INDEX IF NOT EXISTS idx_book_chapter_book ON BookChapter(bookId);
+
+selectChaptersByBook:
+SELECT id, bookId, chapterNumber, title
+FROM BookChapter
+WHERE bookId = :bookId
+ORDER BY chapterNumber ASC;
+
+selectChapterById:
+SELECT id, bookId, chapterNumber, title
+FROM BookChapter
+WHERE id = :id;
+
+insertChapter:
+INSERT INTO BookChapter (bookId, chapterNumber, title)
+VALUES (:bookId, :chapterNumber, :title);
+
+updateChapter:
+UPDATE BookChapter
+SET chapterNumber = :chapterNumber,
+    title = :title
+WHERE id = :id;
+
+deleteChapterById:
+DELETE FROM BookChapter WHERE id = :id;
+
+lastInsertedChapterId:
+SELECT last_insert_rowid();
